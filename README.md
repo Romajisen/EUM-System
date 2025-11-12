@@ -1,8 +1,10 @@
-# Enterprise User Management System
+# Enterprise User Management System (Standard Web API)
 
 ## Overview
 
-This project is a comprehensive, enterprise-grade user management system built with .NET 8 Aspire, Clean Architecture, and a React frontend. It provides a robust foundation for managing users, roles, permissions, and auditing within a modern, scalable architecture.
+This project is a comprehensive, enterprise-grade user management system built with a **.NET 8 Web API**, Clean Architecture, and a **React** frontend. It provides a robust foundation for managing users, roles, permissions, and auditing within a modern, scalable architecture.
+
+This version has been refactored from .NET Aspire to a standard, decoupled frontend/backend setup.
 
 ## Features
 
@@ -18,7 +20,7 @@ This project is a comprehensive, enterprise-grade user management system built w
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
 - [Node.js](https://nodejs.org/) (includes npm)
-- [SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (or Docker for a containerized instance)
+- [SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (or any other compatible EF Core provider)
 - A code editor like [Visual Studio Code](https://code.visualstudio.com/) or [Visual Studio](https://visualstudio.microsoft.com/).
 
 ## Getting Started
@@ -30,81 +32,74 @@ git clone <repository-url>
 cd EnterpriseUserManagement
 ```
 
-### 2. Configure Backend Secrets
+### 2. Configure the Backend (`ApiService`)
 
-The backend requires a connection string for the SQL Server database and settings for JWT.
+The backend requires a connection string for the database and JWT settings. These are configured in `appsettings.Development.json`.
 
-1.  Navigate to the `EnterpriseUserManagement.ApiService` project:
+1.  Navigate to the `ApiService` project:
     ```bash
     cd src/EnterpriseUserManagement.ApiService
     ```
-2.  Initialize user secrets:
-    ```bash
-    dotnet user-secrets init
-    ```
-3.  Set the required secrets:
-    ```bash
-    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Your_SQL_Server_Connection_String"
-    dotnet user-secrets set "JwtSettings:Secret" "Your_Super_Secret_And_Long_Key_For_JWT"
-    dotnet user-secrets set "JwtSettings:Issuer" "YourApp"
-    dotnet user-secrets set "JwtSettings:Audience" "YourApp"
-    ```
-    - Replace `"Your_SQL_Server_Connection_String"` with your actual connection string.
-    - Replace `"Your_Super_Secret_And_Long_Key_For_JWT"` with a long, random string.
+2.  Open `appsettings.Development.json`.
+3.  **Update the Connection String**:
+    - Modify the `DefaultConnection` to point to your SQL Server instance.
+4.  **Update JWT Secret**:
+    - Change the `Secret` under `JwtSettings` to a long, random, and secure string.
 
 ### 3. Apply Database Migrations
 
-Once the connection string is set, you need to create the database schema from the existing migrations.
+Once the connection string is set, you need to create the database schema.
 
-1.  Navigate to the `EnterpriseUserManagement.ApiService` project directory.
-2.  Run the following command to apply migrations:
+1.  From the `src/EnterpriseUserManagement.ApiService` project directory, run the following command:
     ```bash
     dotnet ef database update
     ```
     This will create the database and seed it with the initial data (admin user, default roles, etc.).
 
-### 4. Install Frontend Dependencies
+### 4. Run the Backend
 
-1.  Navigate to the React client app directory:
+1.  From the `src/EnterpriseUserManagement.ApiService` directory, start the backend server:
     ```bash
-    cd ../EnterpriseUserManagement.Web/ClientApp
+    dotnet run
     ```
-2.  Install the npm packages:
+    The API will now be running at `https://localhost:7123` and `http://localhost:5123`. You can access the Swagger UI at `https://localhost:7123/swagger`.
+
+### 5. Configure and Run the Frontend (`Web`)
+
+The frontend is configured to proxy API requests to the backend server.
+
+1.  Open a **new terminal**.
+2.  Navigate to the React client app directory:
+    ```bash
+    cd src/EnterpriseUserManagement.Web/ClientApp
+    ```
+3.  Install the npm packages:
     ```bash
     npm install
     ```
-
-### 5. Run the Application
-
-1.  Navigate to the root directory of the solution.
-2.  Run the .NET Aspire host project:
+4.  Start the frontend development server:
     ```bash
-    dotnet run --project src/EnterpriseUserManagement.AppHost
+    npm start
     ```
-    This will start both the backend API and the frontend React application. The Aspire dashboard will open in your browser, showing the status of both services.
-
--   The **API service** will be available at the URL shown in the Aspire dashboard (e.g., `http://localhost:5123`).
--   The **frontend** will be available at its respective URL (e.g., `https://localhost:44422`).
+    The React application will open in your browser, typically at `https://localhost:44422`. Any API calls it makes will be proxied to the backend at `https://localhost:7123`.
 
 ## Running Tests
 
-To run the backend unit and integration tests:
+To run the backend unit tests:
 
-1.  Navigate to the root directory.
+1.  Navigate to the solution's root directory.
 2.  Run the `dotnet test` command:
     ```bash
     dotnet test
     ```
-    This will discover and run all tests in the solution.
 
 ## Project Structure
 
 The solution follows the principles of **Clean Architecture**:
 
--   `src/EnterpriseUserManagement.Domain`: Contains the core business entities and domain logic.
--   `src/EnterpriseUserManagement.Application`: Contains application logic, services, DTOs, and interfaces. It orchestrates the domain layer.
--   `src/EnterpriseUserManagement.Infrastructure`: Contains implementations for external concerns like the database (EF Core), authentication, and other services.
--   `src/EnterpriseUserManagement.ApiService`: The ASP.NET Core Web API project that exposes the application logic via RESTful endpoints.
--   `src/EnterpriseUserManagement.Web`: The frontend project containing the React + TypeScript single-page application.
--   `src/EnterpriseUserManagement.AppHost`: The .NET Aspire application host that orchestrates the running of all services.
+-   `src/EnterpriseUserManagement.Domain`: Contains the core business entities.
+-   `src/EnterpriseUserManagement.Application`: Contains application logic, services, DTOs, and interfaces.
+-   `src/EnterpriseUserManagement.Infrastructure`: Implements external concerns like the database (EF Core).
+-   `src/EnterpriseUserManagement.ApiService`: The ASP.NET Core Web API project.
+-   `src/EnterpriseUserManagement.Web`: The frontend project (React + TypeScript).
 -   `tests/`: Contains all unit and integration tests.
